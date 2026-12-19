@@ -1,0 +1,10 @@
+{
+  "name": "trky-1001-trading-dashboard",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Modular Trading Indicator Dashboard with TRKY 1001 DAY v3 (Netlify + Python FastAPI compatible)",
+  "scripts": {
+    "dev": "npx netlify-cli dev",
+    "deploy": "npx netlify-cli deploy --prod"
+  }
+}

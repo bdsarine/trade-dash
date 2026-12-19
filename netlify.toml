@@ -1,0 +1,16 @@
+[build]
+  publish = "."
+  functions = "netlify/functions"
+
+[functions]
+  node_bundler = "esbuild"
+
+[[redirects]]
+  from = "/api/indicators/trky_1001_v3"
+  to = "/.netlify/functions/trky"
+  status = 200
+
+[[redirects]]
+  from = "/api/indicators"
+  to = "/.netlify/functions/indicators"
+  status = 200

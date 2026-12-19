@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TRKY 1001 · Modular Trading Indicator Dashboard</title>
+  <link rel="stylesheet" href="assets/styles.css" />
+  <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>QuantPanel <span class="muted">/ Indicator Terminal</span></h1>
+        <p class="subtitle">Modular market-regime dashboard · Netlify Live + Python FastAPI compatible</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="control-group">
+        <label for="symbol-select">Symbol</label>
+        <select id="symbol-select">
+          <option value="QQQ" selected>QQQ</option>
+          <option value="SPY">SPY</option>
+          <option value="SPXL">SPXL</option>
+          <option value="TQQQ">TQQQ</option>
+          <option value="IWM">IWM</option>
+        </select>
+      </div>
+
+      <div class="control-group">
+        <label for="custom-symbol">Custom</label>
+        <input id="custom-symbol" type="text" placeholder="e.g. NVDA" maxlength="10" />
+      </div>
+
+      <div class="control-group">
+        <label for="lookback-select">Window</label>
+        <select id="lookback-select">
+          <option value="126">6M (126d)</option>
+          <option value="252" selected>1Y (252d)</option>
+          <option value="504">2Y (504d)</option>
+          <option value="756">3Y (756d)</option>
+        </select>
+      </div>
+
+      <div class="control-actions">
+        <button id="refresh-btn" class="btn btn-primary" title="Fetch fresh market data">Refresh</button>
+        <button id="settings-btn" class="btn btn-ghost" title="Configure Python FastAPI backend URL">API</button>
+      </div>
+    </div>
+  </header>
+
+  <div id="mode-banner" class="banner hidden"></div>
+
+  <main class="container">
+    <section class="summary-strip" id="summary-strip">
+      <div class="summary-item">
+        <span class="summary-label">Composite Status</span>
+        <span class="summary-value" id="global-status">Loading...</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Active Symbol</span>
+        <span class="summary-value" id="global-symbol">QQQ</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Model Position</span>
+        <span class="summary-value" id="global-position">—</span>
+      </div>
+      <div class="summary-item">
+        <span class="summary-label">Data Feed</span>
+        <span class="summary-value" id="global-feed">Connecting...</span>
+      </div>
+    </section>
+
+    <section class="panel-grid">
+      <article class="panel panel-wide" id="panel-trky">
+        <div class="panel-header">
+          <div>
+            <h2 id="trky-title">TRKY 1001 DAY v3</h2>
+            <p class="panel-meta" id="trky-meta">Loading daily regime & volatility engine...</p>
+          </div>
+          <div class="badge" id="trky-badge">LOADING</div>
+        </div>
+
+        <div class="kpi-grid" id="trky-kpis"></div>
+
+        <div class="chart-toolbar">
+          <div class="chart-legend">
+            <span><i class="swatch swatch-blue"></i>Price</span>
+            <span><i class="swatch swatch-sma"></i>50d SMA</span>
+            <span><i class="swatch swatch-bear"></i>Bear Regime</span>
+            <span><i class="swatch swatch-buy"></i>LONG (Trade)</span>
+            <span><i class="swatch swatch-sell"></i>EXIT (Risk-Off)</span>
+            <span><i class="swatch swatch-top"></i>Major Top (▼)</span>
+            <span><i class="swatch swatch-kerb"></i>Kerb Top (●)</span>
+            <span><i class="swatch swatch-bot"></i>Major Bottom (▲)</span>
+          </div>
+          <label class="toggle-chip">
+            <input type="checkbox" id="toggle-overlays" checked />
+            <span>Top / Bottom Icons</span>
+          </label>
+        </div>
+
+        <div class="chart-box" id="chart-trky"></div>
+
+        <div class="backtest-bar" id="trky-backtest"></div>
+      </article>
+
+      <article class="panel" id="panel-vix">
+        <div class="panel-header">
+          <div>
+            <h2>VIX Term Structure & Credit Complex</h2>
+            <p class="panel-meta">CBOE VIX3M / VIX Ratio · HMA(30) · 1.00 Backwardation & 1.14 Contango Gate</p>
+          </div>
+          <div class="badge badge-neutral" id="vix-badge">TERM STRUCTURE</div>
+        </div>
+
+        <div class="kpi-grid" id="vix-kpis"></div>
+
+        <div class="chart-legend">
+          <span><i class="swatch swatch-cyan"></i>VIX3M / VIX</span>
+          <span><i class="swatch swatch-amber"></i>HMA(30)</span>
+          <span><i class="swatch swatch-bear"></i>Bear Regime</span>
+        </div>
+        <div class="chart-box chart-box-sm" id="chart-vix"></div>
+      </article>
+
+      <article class="panel" id="panel-signals">
+        <div class="panel-header">
+          <div>
+            <h2>Recent Strategy Transitions</h2>
+            <p class="panel-meta">Latest non-repainting daily close signals from TRKY 1001 v3</p>
+          </div>
+          <span class="pill">1D CLOSE</span>
+        </div>
+
+        <div class="table-wrap">
+          <table class="signal-table">
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Action</th>
+                <th>Close</th>
+                <th>VIX3M/VIX</th>
+              </tr>
+            </thead>
+            <tbody id="signal-tbody">
+              <tr><td colspan="4" class="muted">Loading signals...</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="next-panel-box">
+          <strong>Add More Indicator Panels:</strong> Drop a new endpoint into
+          <code>netlify/functions/</code> (JS) or <code>python-backend/indicators/</code> (Python FastAPI)
+          returning the same JSON schema, then register a card in <code>assets/app.js</code>.
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="settings-modal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Backend Data Source Settings</h3>
+        <button id="close-modal" class="icon-btn">&times;</button>
+      </div>
+      <p class="modal-desc">
+        Leave blank to use Netlify's built-in serverless function (<code>/api/indicators/trky_1001_v3</code>).
+        To point this Netlify UI at your own Python FastAPI server (e.g. <code>http://localhost:8000</code> or Render/Railway), enter its base URL below:
+      </p>
+      <label class="modal-label" for="api-base-input">Custom FastAPI Base URL (optional)</label>
+      <input id="api-base-input" class="modal-input" type="url" placeholder="https://your-python-api.onrender.com" />
+      <div class="modal-actions">
+        <button id="clear-api-btn" class="btn btn-ghost">Use Netlify Default</button>
+        <button id="save-api-btn" class="btn btn-primary">Save & Reload</button>
+      </div>
+    </div>
+  </div>
+
+  <script type="module" src="assets/app.js"></script>
+</body>
+</html>
